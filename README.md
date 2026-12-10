@@ -2,12 +2,40 @@
 
 Навчальний PWA-застосунок: Vue 3, Framework7 та Vite.
 Практична робота №7: постійне локальне зберігання завдань і проєктів у IndexedDB (бібліотека idb) з інтеграцією до Pinia.
+Практична робота №9: окремий REST API на Cloudflare Workers (`taskflow-api/`) та клієнтський модуль `src/services/taskflowApi.js`.
 
 Застосунок: https://taskflow-demo.kpidanil.workers.dev
 
 Репозиторій: https://github.com/Storozh-007/taskflow-demo
 
 Попередні версії збережено тегами `kp2-3-complete`, `kp2-4-complete`, `kp2-5-complete`, `kp2-6-complete`.
+
+## Практична №9 — REST API для TaskFlow
+
+Серверна частина лежить у каталозі [`taskflow-api/`](taskflow-api/) — це окремий проєкт Cloudflare Worker зі своїм `package.json` і `wrangler.jsonc` (точка входу `src/index.js`). Документація маршрутів — [`taskflow-api/API.md`](taskflow-api/API.md).
+
+| Метод | Шлях | Призначення | Код |
+|-------|------|-------------|-----|
+| GET | `/api/health` | перевірка доступності | 200 |
+| GET | `/api/tasks` | перелік, фільтри `status`, `priority`, `q`, `limit`, `offset` | 200 / 422 |
+| GET | `/api/tasks/{id}` | одне завдання | 200 / 404 |
+| POST | `/api/tasks/validate` | перевірка даних без збереження | 200 / 400 / 422 |
+| GET | `/api/stats` | кількість завдань за статусами | 200 |
+| OPTIONS | `/api/...` | CORS preflight | 204 / 403 |
+
+Клієнт: `src/services/taskflowApi.js` (`getHealth`, `getTasks`, `getTask`, `getStats`, `validateTask`), таймаут через `AbortController`, адреса API — змінна `VITE_TASKFLOW_API_URL` (див. `.env.example`). Pinia та IndexedDB не змінюються.
+
+```sh
+# термінал 1
+cd taskflow-api && npm install && npx wrangler dev
+# термінал 2
+npm run dev
+# Chrome DevTools → Console на http://localhost:5173
+const api = await import('/src/services/taskflowApi.js')
+await api.getTasks({ status: 'done' })
+```
+
+Перевірка API: `cd taskflow-api && npm run smoke` (12 сценаріїв на запущеному сервері) та `npm test` (23 автотести).
 
 ## Що реалізовано (практична №7)
 
