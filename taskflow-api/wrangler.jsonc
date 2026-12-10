@@ -1,0 +1,13 @@
+/**
+ * Конфігурація Wrangler для навчального REST API TaskFlow (практична № 9).
+ * Точка входу — src/index.js.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "taskflow-api",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-01",
+	"observability": {
+		"enabled": true,
+	},
+}

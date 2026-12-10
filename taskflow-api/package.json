@@ -1,0 +1,18 @@
+{
+	"name": "taskflow-api",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"test": "vitest run",
+		"smoke": "node scripts/smoke.mjs"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "^1.4.3",
+		"vite": "^7.3.8",
+		"vitest": "~5.0.3",
+		"wrangler": "^4"
+	}
+}
