@@ -1,171 +1,180 @@
-// Автоматична перевірка контракту навчального API (12 сценаріїв розділу 6 + додаткові завдання)
-import { SELF } from 'cloudflare:test'
-import { describe, it, expect } from 'vitest'
+// Автотести контракту D1 CRUD API (15 контрольних сценаріїв + додаткові завдання)
+import { SELF, env } from 'cloudflare:test'
+import { describe, it, expect, beforeAll } from 'vitest'
 
-const BASE = 'http://localhost:8787'
+const BASE = 'http://localhost:8787/api'
 const ORIGIN = 'http://localhost:5173'
+const json = { 'Content-Type': 'application/json' }
 
-async function call(path, init) {
+async function call(path, init = {}) {
   const response = await SELF.fetch(`${BASE}${path}`, init)
   const text = await response.text()
-  return { response, body: text ? JSON.parse(text) : null }
+  return { status: response.status, headers: response.headers, body: text ? JSON.parse(text) : null }
 }
+const send = (method, path, data) => call(path, { method, headers: json, body: JSON.stringify(data) })
 
-function post(path, body) {
-  return call(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body,
-  })
-}
+describe('Контрольні сценарії практичної № 10', () => {
+  let projectId
+  let taskId
 
-describe('Базові сценарії практичної № 9', () => {
-  it('1. GET /api/health → 200, status = ok', async () => {
-    const { response, body } = await call('/api/health')
-    expect(response.status).toBe(200)
-    expect(body).toEqual({ status: 'ok', service: 'taskflow-api' })
-    expect(response.headers.get('Content-Type')).toBe('application/json; charset=utf-8')
-    expect(response.headers.get('Cache-Control')).toBe('no-store')
+  it('1. GET /health → 200, database: connected', async () => {
+    const r = await call('/health')
+    expect(r.status).toBe(200)
+    expect(r.body).toEqual({ status: 'ok', database: 'connected' })
   })
 
-  it('2. GET /api/tasks → 200, total = 3', async () => {
-    const { response, body } = await call('/api/tasks')
-    expect(response.status).toBe(200)
-    expect(body.total).toBe(3)
-    expect(body.data).toHaveLength(3)
+  it('2. POST /projects → 201, UUID', async () => {
+    const r = await send('POST', '/projects', { name: 'TaskFlow Lab 10', description: 'D1 practice' })
+    expect(r.status).toBe(201)
+    expect(r.body.data.id).toMatch(/^[0-9a-f-]{36}$/)
+    expect(r.body.data.createdAt).toMatch(/Z$/)
+    projectId = r.body.data.id
   })
 
-  it('3. GET /api/tasks?status=done → total = 1', async () => {
-    const { body } = await call('/api/tasks?status=done')
-    expect(body.total).toBe(1)
+  it('3. GET /projects/:id → 200', async () => {
+    const r = await call(`/projects/${projectId}`)
+    expect(r.status).toBe(200)
+    expect(r.body.data.name).toBe('TaskFlow Lab 10')
   })
 
-  it('4. GET /api/tasks?q=kanban → total = 1', async () => {
-    const { body } = await call('/api/tasks?q=kanban')
-    expect(body.total).toBe(1)
-    expect(body.data[0].id).toBe(2)
-  })
-
-  it('5. GET /api/tasks/1 → id = 1', async () => {
-    const { response, body } = await call('/api/tasks/1')
-    expect(response.status).toBe(200)
-    expect(body.data.id).toBe(1)
-  })
-
-  it('6. GET /api/tasks/999 → 404', async () => {
-    const { response, body } = await call('/api/tasks/999')
-    expect(response.status).toBe(404)
-    expect(body.error).toBe('Not Found')
-  })
-
-  it('7. GET /api/tasks?status=invalid → 422', async () => {
-    const { response, body } = await call('/api/tasks?status=invalid')
-    expect(response.status).toBe(422)
-    expect(body.fields.status).toBeTruthy()
-  })
-
-  it('8. POST /api/tasks/validate (коректні дані) → 200, valid = true', async () => {
-    const { response, body } = await post('/api/tasks/validate', JSON.stringify({
-      title: '  Підготувати практичну роботу ', description: 'Перевірити маршрути API',
-      status: 'todo', priority: 'high',
-    }))
-    expect(response.status).toBe(200)
-    expect(body.valid).toBe(true)
-    expect(body.normalized.title).toBe('Підготувати практичну роботу')
-  })
-
-  it('9. POST /api/tasks/validate (порожня назва) → 422, fields.title', async () => {
-    const { response, body } = await post('/api/tasks/validate', JSON.stringify({ title: '   ' }))
-    expect(response.status).toBe(422)
-    expect(body.fields.title).toBeTruthy()
-  })
-
-  it('10. POST /api/tasks/validate (некоректний JSON) → 400', async () => {
-    const { response, body } = await post('/api/tasks/validate', '{"title": ')
-    expect(response.status).toBe(400)
-    expect(body.error).toBe('Bad Request')
-  })
-
-  it('11. DELETE /api/tasks → 405 + Allow', async () => {
-    const { response } = await call('/api/tasks', { method: 'DELETE' })
-    expect(response.status).toBe(405)
-    expect(response.headers.get('Allow')).toBe('GET, OPTIONS')
-  })
-
-  it('12. OPTIONS з дозволеним Origin → 204 + CORS', async () => {
-    const response = await SELF.fetch(`${BASE}/api/tasks/validate`, {
-      method: 'OPTIONS',
-      headers: { Origin: ORIGIN, 'Access-Control-Request-Method': 'POST' },
+  it('4. POST /tasks з projectId → 201', async () => {
+    const r = await send('POST', '/tasks', {
+      title: 'Implement CRUD', description: 'Test D1 persistence', status: 'todo', priority: 'high', projectId,
     })
-    expect(response.status).toBe(204)
-    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN)
+    expect(r.status).toBe(201)
+    expect(r.body.data.projectId).toBe(projectId)
+    taskId = r.body.data.id
   })
 
-  it('OPTIONS з чужим Origin → 403 без Allow-Origin', async () => {
-    const response = await SELF.fetch(`${BASE}/api/tasks`, {
-      method: 'OPTIONS',
-      headers: { Origin: 'http://evil.example' },
+  it('5. PUT /tasks/:id зі status: done → 200', async () => {
+    const r = await send('PUT', `/tasks/${taskId}`, {
+      title: 'Implement CRUD', description: 'Test D1 persistence', status: 'done', priority: 'high', projectId,
     })
-    expect(response.status).toBe(403)
-    expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull()
+    expect(r.status).toBe(200)
+    expect(r.body.data.status).toBe('done')
+    expect(r.body.data.updatedAt >= r.body.data.createdAt).toBe(true)
+  })
+
+  it('6. Запис є в таблиці D1 (SQL)', async () => {
+    const row = await env.DB.prepare('SELECT status FROM tasks WHERE id = ?').bind(taskId).first()
+    expect(row.status).toBe('done')
+  })
+
+  it('7. POST /tasks з title " " → 400', async () => {
+    const r = await send('POST', '/tasks', { title: ' ' })
+    expect(r.status).toBe(400)
+    expect(r.body.error).toBe('title: invalid length')
+  })
+
+  it('8. POST /tasks зі status: invalid → 400', async () => {
+    const r = await send('POST', '/tasks', { title: 'X', status: 'invalid' })
+    expect(r.status).toBe(400)
+    expect(r.body.error).toBe('Invalid status')
+  })
+
+  it('9. POST /tasks з неіснуючим projectId → 400', async () => {
+    const r = await send('POST', '/tasks', { title: 'X', projectId: 'missing' })
+    expect(r.status).toBe(400)
+    expect(r.body.error).toBe('Project not found')
+  })
+
+  it('10. GET /tasks/nonexistent → 404', async () => {
+    expect((await call('/tasks/nonexistent')).status).toBe(404)
+  })
+
+  it('11–12. DELETE /projects/:id → 204, завдання залишилося з projectId = null', async () => {
+    const del = await call(`/projects/${projectId}`, { method: 'DELETE' })
+    expect(del.status).toBe(204)
+    expect(del.body).toBeNull()
+    const r = await call(`/tasks/${taskId}`)
+    expect(r.status).toBe(200)
+    expect(r.body.data.projectId).toBeNull()
+  })
+
+  it('13. DELETE /tasks/:id → 204, далі GET → 404', async () => {
+    expect((await call(`/tasks/${taskId}`, { method: 'DELETE' })).status).toBe(204)
+    expect((await call(`/tasks/${taskId}`)).status).toBe(404)
+  })
+
+  it('14. OPTIONS /tasks з Origin localhost:5173 → 204 + CORS', async () => {
+    const r = await call('/tasks', { method: 'OPTIONS', headers: { Origin: ORIGIN } })
+    expect(r.status).toBe(204)
+    expect(r.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN)
+    expect(r.headers.get('Access-Control-Allow-Methods')).toContain('PUT')
   })
 })
 
-describe('Граничні випадки (крок 11)', () => {
-  it('назва 121 символ → 422', async () => {
-    const { response, body } = await post('/api/tasks/validate', JSON.stringify({ title: 'a'.repeat(121) }))
-    expect(response.status).toBe(422)
-    expect(body.fields.title).toBeTruthy()
+describe('Помилки протоколу', () => {
+  it('415 без Content-Type: application/json', async () => {
+    const r = await call('/tasks', { method: 'POST', body: '{"title":"X"}' })
+    expect(r.status).toBe(415)
   })
-  it('назва рівно 120 символів → 200', async () => {
-    const { response } = await post('/api/tasks/validate', JSON.stringify({ title: 'a'.repeat(120) }))
-    expect(response.status).toBe(200)
+  it('400 Invalid JSON', async () => {
+    const r = await call('/tasks', { method: 'POST', headers: json, body: '{"title": ' })
+    expect(r.status).toBe(400)
+    expect(r.body.error).toBe('Invalid JSON')
   })
-  it('опис 501 символ → 422', async () => {
-    const { response, body } = await post('/api/tasks/validate', JSON.stringify({ title: 'Ок', description: 'b'.repeat(501) }))
-    expect(response.status).toBe(422)
-    expect(body.fields.description).toBeTruthy()
+  it('404 при видаленні неіснуючого запису', async () => {
+    expect((await call('/projects/nope', { method: 'DELETE' })).status).toBe(404)
   })
-  it('невідомий статус і пріоритет → 422 з двома полями', async () => {
-    const { response, body } = await post('/api/tasks/validate', JSON.stringify({ title: 'Ок', status: 'archived', priority: 'urgent' }))
-    expect(response.status).toBe(422)
-    expect(Object.keys(body.fields).sort()).toEqual(['priority', 'status'])
+  it('404 при PUT неіснуючого запису', async () => {
+    expect((await send('PUT', '/projects/nope', { name: 'X' })).status).toBe(404)
   })
-  it('JSON-масив замість об’єкта → 400', async () => {
-    const { response } = await post('/api/tasks/validate', '[]')
-    expect(response.status).toBe(400)
+  it('405 для PUT на колекцію', async () => {
+    expect((await send('PUT', '/tasks', { title: 'X' })).status).toBe(405)
   })
-  it('невідомий маршрут → 404', async () => {
-    const { response, body } = await call('/api/unknown')
-    expect(response.status).toBe(404)
-    expect(body.message).toBe('Маршрут не знайдено.')
+  it('403 для чужого Origin', async () => {
+    expect((await call('/tasks', { headers: { Origin: 'http://evil.example' } })).status).toBe(403)
   })
-  it('GET /api/tasks/validate → 405', async () => {
-    const { response } = await call('/api/tasks/validate')
-    expect(response.status).toBe(405)
+  it('404 для невідомого маршруту', async () => {
+    expect((await call('/unknown')).status).toBe(404)
+  })
+  it('SQL-ін’єкція в назві зберігається як текст', async () => {
+    const title = "x'); DROP TABLE tasks; --"
+    const r = await send('POST', '/tasks', { title })
+    expect(r.status).toBe(201)
+    expect(r.body.data.title).toBe(title)
+    expect((await call('/tasks')).status).toBe(200)
   })
 })
 
 describe('Додаткові завдання', () => {
-  it('1. ?priority=high → 1 завдання; ?priority=urgent → 422', async () => {
-    const ok = await call('/api/tasks?priority=high')
-    expect(ok.body.total).toBe(1)
-    const bad = await call('/api/tasks?priority=urgent')
-    expect(bad.response.status).toBe(422)
-    expect(bad.body.fields.priority).toBeTruthy()
-  })
-  it('2. limit / offset', async () => {
-    const page = await call('/api/tasks?limit=2&offset=1')
-    expect(page.body.data.map((t) => t.id)).toEqual([2, 3])
-    expect(page.body.total).toBe(3)
-    for (const q of ['limit=-1', 'limit=0', 'limit=abc', 'offset=-5', 'limit=101']) {
-      const bad = await call(`/api/tasks?${q}`)
-      expect(bad.response.status).toBe(422)
+  beforeAll(async () => {
+    await env.DB.prepare('DELETE FROM tasks').run()
+    for (const [title, status] of [['Alpha 100%', 'todo'], ['Beta report', 'done'], ['Gamma report', 'done'], ['Delta', 'in_progress']]) {
+      await send('POST', '/tasks', { title, status })
     }
   })
-  it('3. GET /api/stats', async () => {
-    const { response, body } = await call('/api/stats')
-    expect(response.status).toBe(200)
-    expect(body.data).toEqual({ total: 3, byStatus: { todo: 1, progress: 1, done: 1 } })
+  it('1. ?status=done → WHERE status = ?', async () => {
+    const r = await call('/tasks?status=done')
+    expect(r.body.data).toHaveLength(2)
+    expect((await call('/tasks?status=archived')).status).toBe(400)
+  })
+  it('2. ?q= → параметризований LIKE з екрануванням', async () => {
+    expect((await call('/tasks?q=report')).body.data).toHaveLength(2)
+    expect((await call('/tasks?q=100%25')).body.data).toHaveLength(1)
+    expect((await call('/tasks?q=%25')).body.data).toHaveLength(1)
+  })
+  it('3. dueDate: збереження і валідація', async () => {
+    const ok = await send('POST', '/tasks', { title: 'With deadline', dueDate: '2026-12-31' })
+    expect(ok.status).toBe(201)
+    expect(ok.body.data.dueDate).toBe('2026-12-31')
+    expect((await send('POST', '/tasks', { title: 'Bad', dueDate: '2026-02-30' })).status).toBe(400)
+    expect((await send('POST', '/tasks', { title: 'Bad', dueDate: '31.12.2026' })).status).toBe(400)
+    await call(`/tasks/${ok.body.data.id}`, { method: 'DELETE' })
+  })
+  it('4. GET /api/statistics → GROUP BY status', async () => {
+    const r = await call('/statistics')
+    expect(r.status).toBe(200)
+    expect(r.body.data.byStatus).toEqual({ todo: 1, in_progress: 1, done: 2 })
+    expect(r.body.data.total).toBe(4)
+  })
+  it('5. limit / offset з перевіркою меж', async () => {
+    const r = await call('/tasks?limit=2&offset=1')
+    expect(r.body.data).toHaveLength(2)
+    expect(r.body.total).toBe(4)
+    for (const q of ['limit=0', 'limit=101', 'limit=-1', 'offset=-1', 'limit=abc']) {
+      expect((await call(`/tasks?${q}`)).status).toBe(400)
+    }
   })
 })

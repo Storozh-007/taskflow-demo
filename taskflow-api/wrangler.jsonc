@@ -1,6 +1,6 @@
 /**
- * Конфігурація Wrangler для навчального REST API TaskFlow (практична № 9).
- * Точка входу — src/index.js.
+ * Конфігурація Wrangler для TaskFlow API.
+ * Практична № 9: REST API, № 10: база даних Cloudflare D1 (binding DB).
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
@@ -10,4 +10,13 @@
 	"observability": {
 		"enabled": true,
 	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "taskflow-db",
+			// Замініть на database_id з результату `npx wrangler d1 create taskflow-db`.
+			// Для локальної роботи (--local) значення використовується лише як ідентифікатор.
+			"database_id": "00000000-0000-4000-8000-000000000010",
+		},
+	],
 }
