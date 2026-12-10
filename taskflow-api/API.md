@@ -1,7 +1,7 @@
 # TaskFlow API — документація (практична № 10, Cloudflare D1)
 
 REST API на Cloudflare Workers із постійним зберіганням у D1 (binding `DB`).
-Демонстраційний API практичної № 9 збережено в історії Git (тег `pr9-complete`).
+Демонстраційний API практичної № 9 збережено в історії Git (коміт `c4d0350`).
 
 - Базова адреса (локально): `http://localhost:8787/api`
 - Тіло POST/PUT: `Content-Type: application/json` (інакше — 415)
