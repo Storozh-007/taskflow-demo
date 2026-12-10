@@ -39,6 +39,10 @@ const { projectCount, projectStats } = storeToRefs(projectStore);
           </li>
         </ul>
       </section>
+      <f7-block class="tf10-server-link">
+        <f7-link href="/server-data/">Серверні дані</f7-link>
+        <span>Проєкти та завдання з бази даних Cloudflare D1</span>
+      </f7-block>
       <f7-button fill large href="/tasks/" class="page-action">Перейти до завдань</f7-button>
     </div>
     <template #fixed><AppTabbar active="home" /></template>

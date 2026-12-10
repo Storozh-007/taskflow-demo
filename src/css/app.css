@@ -118,3 +118,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--taskflow-primar
 .app-tabbar .toolbar-inner { left: 50%; right: auto; transform: translateX(-50%); width: 100%; }
 .app-tabbar .link { line-height: 1.2; }
 .app-tabbar .link .app-tab-label { height: auto; margin: 0; line-height: 1.2; }
+
+/* Практична № 10: посилання на екран серверних даних */
+.tf10-server-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 16px 0; }
+.tf10-server-link span { color: var(--f7-block-footer-text-color, #6b7280); font-size: 14px; }

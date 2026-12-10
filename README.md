@@ -3,12 +3,30 @@
 Навчальний PWA-застосунок: Vue 3, Framework7 та Vite.
 Практична робота №7: постійне локальне зберігання завдань і проєктів у IndexedDB (бібліотека idb) з інтеграцією до Pinia.
 Практична робота №9: окремий REST API на Cloudflare Workers (`taskflow-api/`) та клієнтський модуль `src/services/taskflowApi.js`.
+Практична робота №10: база даних Cloudflare D1, CRUD для проєктів і завдань (`taskflow-api/src/d1-api.js`), клієнт `src/services/d1-client.js` і екран «Серверні дані» (`/server-data/`).
 
 Застосунок: https://taskflow-demo.kpidanil.workers.dev
 
 Репозиторій: https://github.com/Storozh-007/taskflow-demo
 
 Попередні версії збережено тегами `kp2-3-complete`, `kp2-4-complete`, `kp2-5-complete`, `kp2-6-complete`.
+
+## Практична №10 — Cloudflare D1 та CRUD
+
+- `taskflow-api/migrations/0001_initial.sql` — таблиці `projects` і `tasks` (UUID, CHECK для статусу/пріоритету, `projectId REFERENCES projects(id) ON DELETE SET NULL`, індекси); `0002_due_date.sql` — поле `dueDate`.
+- `taskflow-api/src/d1-api.js` — `GET/POST/PUT/DELETE` для `/api/projects` і `/api/tasks`, `/api/health` з перевіркою БД, параметризовані запити `prepare().bind()`, валідація (400/404/405/415), CORS лише для Vite.
+- Додаткові завдання: фільтр `?status=`, пошук `?q=` (LIKE з екрануванням), `dueDate`, `/api/statistics` (GROUP BY), `limit`/`offset`, окремі перевірки 404 при видаленні та 400 для зламаного JSON.
+- `src/services/d1-client.js` і `src/pages/ServerDataPage.vue` — окремий екран «Серверні дані» (посилання на головній). Pinia, IndexedDB і локальні сторінки не змінювалися.
+
+```sh
+cd taskflow-api && npm install
+npx wrangler d1 migrations apply taskflow-db --local
+npx wrangler dev --port 8787
+# у корені фронтенду: .env.local → VITE_API_URL=http://localhost:8787
+npm run dev -- --port 5173 --strictPort
+```
+
+Документація: [`taskflow-api/API.md`](taskflow-api/API.md). Перевірка: `npm run smoke`, `npm test` у `taskflow-api`.
 
 ## Практична №9 — REST API для TaskFlow
 
