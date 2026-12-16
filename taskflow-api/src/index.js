@@ -1,11 +1,33 @@
 // taskflow-api/src/index.js
-// Точка входу Worker. З практичної № 10 усі маршрути /api/health, /api/projects,
-// /api/tasks (та додатковий /api/statistics) обробляє модуль d1-api.js над базою D1.
-// Демонстраційний API практичної № 9 збережено в історії Git (коміт c4d0350).
-import { handleApi } from './d1-api.js';
+// Практична № 11: точка входу API з автентифікацією.
+// Старі незахищені маршрути практичної № 10 (d1-api.js) вимкнено й видалено:
+// до /api/tasks, /api/projects, /api/statistics можна дістатися лише з дійсною сесією.
+import { HttpError, json } from './http.js';
+import { authRoute, currentUser } from './auth.js';
+import { resourceRoute } from './resources.js';
 
 export default {
   async fetch(request, env) {
-    return handleApi(request, env);
+    try {
+      const path = new URL(request.url).pathname;
+      if (path === '/api/health' && request.method === 'GET') {
+        return json({ ok: true });
+      }
+      if (path.startsWith('/api/auth/')) {
+        return await authRoute(request, env.DB, path);
+      }
+      if (/^\/api\/(tasks|projects|statistics)(?:\/|$)/.test(path)) {
+        const user = await currentUser(request, env.DB);
+        return await resourceRoute(request, env.DB, path, user.id);
+      }
+      return json({ error: 'Not found' }, 404);
+    } catch (error) {
+      if (error instanceof HttpError) {
+        return json({ error: error.message }, error.status, error.headers);
+      }
+      // Пароль, токен і тіло запиту не потрапляють у журнал
+      console.error('Request failed', error.name);
+      return json({ error: 'Internal server error' }, 500);
+    }
   },
 };

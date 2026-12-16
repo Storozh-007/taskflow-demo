@@ -168,3 +168,4 @@ dist
 
 # smoke test state
 .smoke-state.json
+check-results.json
