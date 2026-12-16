@@ -1,12 +1,14 @@
 /**
  * Конфігурація Wrangler для TaskFlow API.
- * Практична № 9: REST API, № 10: база даних Cloudflare D1 (binding DB).
+ * Практична № 9: REST API, № 10: база даних Cloudflare D1 (binding DB),
+ * № 11: автентифікація (node:crypto scrypt → потрібен nodejs_compat).
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "taskflow-api",
 	"main": "src/index.js",
 	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat"],
 	"observability": {
 		"enabled": true,
 	},

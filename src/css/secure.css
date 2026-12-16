@@ -1,0 +1,38 @@
+/* Практична № 11: стилі екранів входу та приватного простору */
+.secure-shell { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+.auth-card { margin-top: 24px; padding: 32px 24px; border-radius: 20px; background: var(--app-surface); border: 1px solid var(--app-border); box-shadow: 0 10px 30px rgba(15, 23, 42, .06); }
+.auth-card h1 { margin: 12px 0 4px; font-size: 26px; color: var(--app-text); }
+.auth-card__hint { margin: 0 0 20px; font-size: 14px; color: var(--app-muted); }
+.auth-card__logo { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 16px; background: var(--app-primary); color: #fff; font-size: 26px; font-weight: bold; }
+.auth-card__switch { margin-top: 12px; }
+.secure-field { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--app-muted); }
+.secure-field input, .secure-field select, .secure-field textarea {
+  display: block; width: 100%; margin-top: 6px; padding: 10px 12px; box-sizing: border-box;
+  border: 1px solid var(--app-border); border-radius: 10px; background: var(--app-background);
+  color: var(--app-text); font: inherit; font-weight: 400; font-size: 15px;
+}
+.secure-field input:focus, .secure-field select:focus, .secure-field textarea:focus { outline: 2px solid var(--app-primary); outline-offset: -1px; }
+.secure-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 14px; }
+.secure-notice { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 14px; }
+.secure-user { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 18px; background: var(--app-primary); color: #fff; }
+.secure-user__avatar { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.22); font-size: 20px; font-weight: bold; }
+.secure-user__info { flex: 1; min-width: 0; }
+.secure-user__info span { display: block; font-size: 12px; opacity: .85; }
+.secure-user__info strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.secure-user .button { --f7-button-border-color: #fff; --f7-button-text-color: #fff; width: auto; padding: 0 16px; }
+.secure-tabs { margin: 18px 0; }
+.secure-form { padding: 20px; border-radius: 16px; background: var(--app-surface); border: 1px solid var(--app-border); }
+.secure-form h2 { margin: 0 0 14px; font-size: 16px; color: var(--app-text); }
+.secure-form fieldset { margin: 0; padding: 0; border: 0; }
+.secure-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 520px) { .secure-grid { grid-template-columns: 1fr; } }
+.secure-actions { display: flex; gap: 8px; margin-top: 8px; }
+.secure-actions .button { width: auto; padding: 0 16px; }
+.secure-empty { padding: 24px; text-align: center; border: 1px dashed var(--app-border); border-radius: 16px; color: var(--app-muted); }
+.secure-meta { margin: 8px 0 0; font-size: 12px; color: var(--app-muted); }
+.task-card--editing { outline: 2px solid var(--app-primary); }
+.secure-tabs .button { color: var(--app-muted); }
+.secure-tabs .button.button-active { background: var(--app-surface); color: var(--app-primary); font-weight: 600; border-radius: 8px; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+.secure-shell .task-list { display: grid; gap: 12px; }
+.secure-tabs { --f7-segmented-strong-bg-color: var(--app-border); background: var(--app-border); }
+.secure-actions .button-tonal { background: rgba(37, 99, 235, .14); color: var(--app-primary); }
