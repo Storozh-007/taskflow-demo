@@ -97,6 +97,8 @@ export async function resourceRoute(request, db, path, owner) {
   if (method === 'PUT' && id !== null) {
     const v = await values(db, table, await body(request), owner);
     const assignments = fields.map(f => `${f} = ?`).join(', ');
+    // RETURNING читає рядок до тригера, тому status_version у цій відповіді ще попередня.
+    // Актуальну версію повертає наступний GET.
     const row = await db.prepare(`UPDATE ${table} SET ${assignments}, updatedAt = ?
       WHERE id = ? AND owner_id = ? RETURNING *`)
       .bind(...v, new Date().toISOString(), id, owner).first();

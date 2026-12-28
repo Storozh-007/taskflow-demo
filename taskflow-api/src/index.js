@@ -2,9 +2,12 @@
 // Практична № 11: точка входу API з автентифікацією.
 // Старі незахищені маршрути практичної № 10 (d1-api.js) вимкнено й видалено:
 // до /api/tasks, /api/projects, /api/statistics можна дістатися лише з дійсною сесією.
+// Практична № 12: PATCH /api/tasks/:id/status. Файли з dist віддає платформа
+// (assets у wrangler.jsonc), сюди потрапляють лише /api та /api/*.
 import { HttpError, json } from './http.js';
 import { authRoute, currentUser } from './auth.js';
 import { resourceRoute } from './resources.js';
+import { changeStatus } from './status.js';
 
 export default {
   async fetch(request, env) {
@@ -15,6 +18,11 @@ export default {
       }
       if (path.startsWith('/api/auth/')) {
         return await authRoute(request, env.DB, path);
+      }
+      const statusRoute = path.match(/^\/api\/tasks\/([^/]+)\/status\/?$/);
+      if (statusRoute) {
+        const user = await currentUser(request, env.DB);
+        return await changeStatus(request, env.DB, statusRoute[1], user.id);
       }
       if (/^\/api\/(tasks|projects|statistics)(?:\/|$)/.test(path)) {
         const user = await currentUser(request, env.DB);
