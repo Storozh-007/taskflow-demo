@@ -11,6 +11,10 @@ const props = defineProps({ owner: { type: String, required: true } });
 defineEmits(['open-workspace']);
 
 const statuses = { todo: 'Нові', in_progress: 'У роботі', done: 'Виконано' };
+const RETRY_MS = 15_000;
+
+// Компонент живе в межах однієї сесії (:key в App.vue), тож токен завжди належить цьому owner
+const token = session.get();
 
 const cards = ref(null); // null — сервер ще не підтвердив жодного списку
 const pending = ref([]);
@@ -53,20 +57,27 @@ async function refresh() {
 }
 
 let again = false;
+let closed = false;
+let retry;
 async function sync() {
   // Зміна, додана під час обміну, піде наступним колом
   if (syncing.value) { again = true; return; }
+  clearTimeout(retry);
   syncing.value = true;
   error.value = '';
   try {
     do {
       again = false;
-      await syncBoard(props.owner, session.get());
+      await syncBoard(props.owner, token);
       await refresh();
-    } while (again);
+    } while (again && !closed);
   } catch (e) {
     // Черга не зачеплена: наступна спроба повторить той самий запит
     error.value = `${explain(e)}.${pending.value.length ? ' Черга збережена в браузері.' : ''}`;
+    // Зв'язок може зникнути й без події offline, тоді повторюємо самі
+    if (e.offline && online.value && !closed && pending.value.some(edit => !edit.issue)) {
+      retry = setTimeout(sync, RETRY_MS);
+    }
   } finally {
     syncing.value = false;
   }
@@ -115,6 +126,8 @@ onMounted(() => {
   open();
 });
 onUnmounted(() => {
+  closed = true;
+  clearTimeout(retry);
   window.removeEventListener('online', connected);
   window.removeEventListener('offline', disconnected);
   document.removeEventListener('visibilitychange', returned);
