@@ -26,7 +26,9 @@ export const useAuthStore = defineStore('auth', {
       // setTimeout приймає максимум ~24,8 доби; сесія триває 8 годин
       if (ms > 0 && ms < 2 ** 31) expiryTimer = setTimeout(() => this.expire(), ms);
     },
+    // Практична № 12: викликається і під час старту, і кнопкою «Повторити»
     async restore() {
+      this.ready = false;
       try {
         if (session.get()) {
           const { expiresAt, ...user } = await api('/auth/me');

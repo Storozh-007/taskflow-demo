@@ -1,11 +1,9 @@
 <script setup>
 // Практична № 11: приватний робочий простір — CRUD проєктів і завдань
-// поточного користувача через захищений API.
+// поточного користувача через захищений API. Форми працюють лише з мережею.
 import { ref, computed, onMounted } from 'vue';
 import { api, explain } from '../services/secureApi.js';
-import { useAuthStore } from '../stores/auth.js';
 
-const auth = useAuthStore();
 const kind = ref('tasks');
 const rows = ref([]);
 const projects = ref([]);
@@ -18,7 +16,7 @@ const projectId = ref(null);
 const error = ref('');
 const busy = ref(false);
 
-const statusLabel = { todo: 'Нове', in_progress: 'У процесі', done: 'Виконано' };
+const statusLabel = { todo: 'Нове', in_progress: 'У роботі', done: 'Виконано' };
 const statusClass = { todo: 'status-todo', in_progress: 'status-progress', done: 'status-done' };
 const priorityLabel = { low: 'Низький', medium: 'Середній', high: 'Високий' };
 const projectName = computed(() => Object.fromEntries(projects.value.map(p => [p.id, p.name])));
@@ -70,16 +68,7 @@ onMounted(() => run(load));
 </script>
 
 <template>
-  <div class="secure-shell">
-    <div class="secure-user">
-      <div class="secure-user__avatar" aria-hidden="true">{{ auth.user.email[0].toUpperCase() }}</div>
-      <div class="secure-user__info">
-        <span>Ви увійшли як</span>
-        <strong data-testid="current-email">{{ auth.user.email }}</strong>
-      </div>
-      <button class="button button-outline" :disabled="busy" @click="run(() => auth.logout())">Вийти</button>
-    </div>
-
+  <div class="secure-workspace">
     <div class="segmented segmented-strong secure-tabs" role="tablist">
       <button class="button" :class="{ 'button-active': kind === 'tasks' }" :disabled="busy"
         role="tab" :aria-selected="kind === 'tasks'" @click="switchKind('tasks')">Завдання</button>
@@ -100,7 +89,7 @@ onMounted(() => run(load));
           <label class="secure-field">Статус
             <select v-model="status">
               <option value="todo">Нове</option>
-              <option value="in_progress">У процесі</option>
+              <option value="in_progress">У роботі</option>
               <option value="done">Виконано</option>
             </select>
           </label>

@@ -1,0 +1,50 @@
+/* Практична № 12: Kanban-дошка, стан черги та панель конфліктів */
+.kanban { --kanban-todo: #64748b; --kanban-progress: #2563eb; --kanban-done: #15803d; --kanban-wait-bg: #fef3c7; --kanban-wait-text: #92400e; }
+
+.kanban-sync { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--app-border); border-radius: 16px; background: var(--app-surface); }
+.kanban-sync p { margin: 0; }
+.kanban-sync__state { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--app-text); }
+.kanban-sync__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--kanban-done); }
+.kanban-sync--offline .kanban-sync__dot { background: #d97706; }
+.kanban-sync__hint { margin-top: 4px !important; font-size: 13px; line-height: 1.4; color: var(--app-muted); }
+.kanban-sync .button, .kanban-problem .button { flex-shrink: 0; width: auto; padding: 0 16px; }
+.kanban-sync .button { --f7-button-text-color: var(--taskflow-primary); }
+
+.kanban-problem { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; padding: 14px 16px; border: 1px solid #fcd34d; border-radius: 16px; background: var(--kanban-wait-bg); color: var(--kanban-wait-text); }
+.kanban-problem p { margin: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.kanban-problem .button { --f7-button-fill-bg-color: #92400e; --f7-button-fill-text-color: #fff; }
+
+.kanban-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.kanban-column { min-height: 200px; padding: 14px; border-radius: 16px; background: #e9eef6; }
+.kanban-column h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; line-height: 1.4; color: var(--app-text); }
+.kanban-column h2::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--kanban-todo); }
+.kanban-column--in_progress h2::before { background: var(--kanban-progress); }
+.kanban-column--done h2::before { background: var(--kanban-done); }
+.kanban-column h2 span { margin-left: auto; font-weight: 400; color: var(--app-muted); }
+.kanban-column__empty { margin: 0; font-size: 13px; color: var(--app-muted); }
+
+.kanban-card { margin-bottom: 10px; padding: 14px; border: 1px solid var(--app-border); border-radius: 12px; background: var(--app-surface); }
+.kanban-card h3 { margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: var(--app-text); overflow-wrap: anywhere; }
+.kanban-card .secure-field { margin: 0; }
+.kanban-card select:disabled { opacity: .65; cursor: default; }
+.kanban-card__badge { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: var(--kanban-wait-bg); color: var(--kanban-wait-text); }
+.kanban-card--pending { border-style: dashed; border-color: #d97706; }
+.kanban-card--conflict { border-color: #dc2626; }
+.kanban-card--conflict .kanban-card__badge { background: #fee2e2; color: #b91c1c; }
+
+.kanban-start { margin: 20px 0 0; text-align: center; font-size: 14px; color: var(--app-muted); }
+.kanban-start button { display: inline; width: auto; padding: 0; border: 0; background: none; color: var(--taskflow-primary); font: inherit; font-weight: 600; cursor: pointer; }
+
+@media (max-width: 720px) {
+  .kanban-columns { grid-template-columns: 1fr; }
+  .kanban-column { min-height: 0; }
+  .kanban-sync, .kanban-problem { flex-direction: column; align-items: stretch; }
+  .kanban-sync .button, .kanban-problem .button { width: 100%; }
+}
+@media (prefers-color-scheme: dark) {
+  .kanban { --kanban-todo: #94a3b8; --kanban-progress: #93b4ff; --kanban-done: #6ee7b7; --kanban-wait-bg: #4a3416; --kanban-wait-text: #fde68a; }
+  .kanban-column { background: #172033; }
+  .kanban-problem { border-color: #92400e; }
+  .kanban-problem .button { --f7-button-fill-bg-color: #fde68a; --f7-button-fill-text-color: #422006; }
+  .kanban-card--conflict .kanban-card__badge { background: #5a2530; color: #fecdd3; }
+}

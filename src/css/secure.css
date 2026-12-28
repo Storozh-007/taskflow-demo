@@ -1,5 +1,9 @@
 /* Практична № 11: стилі екранів входу та приватного простору */
 .secure-shell { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+/* Практична № 12: спільна оболонка дошки та форм */
+.app-shell { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+.app-shell > .secure-error { margin: 12px 0 0; }
+.secure-workspace { max-width: 640px; margin: 0 auto; }
 .auth-card { margin-top: 24px; padding: 32px 24px; border-radius: 20px; background: var(--app-surface); border: 1px solid var(--app-border); box-shadow: 0 10px 30px rgba(15, 23, 42, .06); }
 .auth-card h1 { margin: 12px 0 4px; font-size: 26px; color: var(--app-text); }
 .auth-card__hint { margin: 0 0 20px; font-size: 14px; color: var(--app-muted); }
@@ -10,6 +14,12 @@
   display: block; width: 100%; margin-top: 6px; padding: 10px 12px; box-sizing: border-box;
   border: 1px solid var(--app-border); border-radius: 10px; background: var(--app-background);
   color: var(--app-text); font: inherit; font-weight: 400; font-size: 15px;
+}
+/* Framework7 прибирає системну стрілку списку, повертаємо її */
+.secure-field select {
+  padding-right: 36px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
 }
 .secure-field input:focus, .secure-field select:focus, .secure-field textarea:focus { outline: 2px solid var(--app-primary); outline-offset: -1px; }
 .secure-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 14px; }
@@ -32,7 +42,7 @@
 .secure-meta { margin: 8px 0 0; font-size: 12px; color: var(--app-muted); }
 .task-card--editing { outline: 2px solid var(--app-primary); }
 .secure-tabs .button { color: var(--app-muted); }
-.secure-tabs .button.button-active { background: var(--app-surface); color: var(--app-primary); font-weight: 600; border-radius: 8px; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
-.secure-shell .task-list { display: grid; gap: 12px; }
+.secure-tabs .button.button-active { background: var(--app-surface); color: var(--taskflow-primary); font-weight: 600; border-radius: 8px; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+.secure-workspace .task-list { display: grid; gap: 12px; }
 .secure-tabs { --f7-segmented-strong-bg-color: var(--app-border); background: var(--app-border); }
-.secure-actions .button-tonal { background: rgba(37, 99, 235, .14); color: var(--app-primary); }
+.secure-actions .button-tonal { background: rgba(37, 99, 235, .14); color: var(--taskflow-primary); }
