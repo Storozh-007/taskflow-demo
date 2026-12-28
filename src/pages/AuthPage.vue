@@ -39,11 +39,11 @@ function toggle() {
       <p v-if="auth.notice" class="secure-notice" role="status">{{ auth.notice }}</p>
       <form @submit.prevent="submit">
         <label class="secure-field">Email
-          <input v-model="email" type="email" autocomplete="email" required maxlength="254"
+          <input v-model="email" name="email" type="email" autocomplete="email" required maxlength="254"
             placeholder="name@example.test" />
         </label>
         <label class="secure-field">Пароль
-          <input v-model="password" type="password"
+          <input v-model="password" name="password" type="password"
             :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
             required minlength="12" maxlength="128" placeholder="Не менше 12 символів" />
         </label>

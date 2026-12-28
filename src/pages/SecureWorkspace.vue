@@ -80,28 +80,28 @@ onMounted(() => run(load));
       <h2>{{ editing === null ? 'Новий запис' : 'Редагування' }} · {{ kind === 'tasks' ? 'завдання' : 'проєкт' }}</h2>
       <fieldset :disabled="busy">
         <label class="secure-field">Назва
-          <input v-model="title" required :maxlength="kind === 'tasks' ? 150 : 100" />
+          <input v-model="title" name="title" required :maxlength="kind === 'tasks' ? 150 : 100" />
         </label>
         <label class="secure-field">Опис
-          <textarea v-model="description" maxlength="2000" rows="2" />
+          <textarea v-model="description" name="description" maxlength="2000" rows="2" />
         </label>
         <div v-if="kind === 'tasks'" class="secure-grid">
           <label class="secure-field">Статус
-            <select v-model="status">
+            <select v-model="status" name="status">
               <option value="todo">Нове</option>
               <option value="in_progress">У роботі</option>
               <option value="done">Виконано</option>
             </select>
           </label>
           <label class="secure-field">Пріоритет
-            <select v-model="priority">
+            <select v-model="priority" name="priority">
               <option value="low">Низький</option>
               <option value="medium">Середній</option>
               <option value="high">Високий</option>
             </select>
           </label>
           <label class="secure-field">Проєкт
-            <select v-model="projectId">
+            <select v-model="projectId" name="projectId">
               <option :value="null">Без проєкту</option>
               <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option>
             </select>

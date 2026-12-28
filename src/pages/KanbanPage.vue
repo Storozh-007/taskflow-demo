@@ -42,6 +42,7 @@ const hint = computed(() => {
       ? 'Чекає підтвердження сервера.'
       : 'Збережено в браузері, піде на сервер після підключення.';
   }
+  if (!cards.value) return online.value ? 'Завантаження дошки…' : 'Щоб завантажити дошку, потрібна мережа.';
   return online.value ? 'Усі зміни підтверджено сервером.' : 'Дошка показує останній підтверджений список.';
 });
 
@@ -77,9 +78,12 @@ async function move(card, select) {
     await enqueue(props.owner, card, select.value);
   } catch (e) {
     select.value = card.status;
-    error.value = e.name === 'ConstraintError'
-      ? 'Попередню зміну цієї картки ще не узгоджено.'
-      : 'Браузер не зміг зберегти зміну.';
+    if (e.name !== 'ConstraintError') {
+      error.value = 'Браузер не зміг зберегти зміну.';
+      return;
+    }
+    // Зміну цієї картки вже поставила в чергу інша вкладка: покажемо саме її
+    error.value = 'Попередню зміну цієї картки ще не узгоджено.';
   }
   await refresh();
   if (online.value) sync();
@@ -145,9 +149,7 @@ onUnmounted(() => {
       </button>
     </article>
 
-    <p v-if="cards === null" class="secure-empty">
-      {{ error ? 'Дошку ще не завантажено' : 'Завантаження дошки…' }}
-    </p>
+    <p v-if="cards === null" class="secure-empty">Картки з’являться після першого обміну із сервером</p>
     <template v-else>
       <div class="kanban-columns">
         <section v-for="column in columns" :key="column.id" class="kanban-column" :class="`kanban-column--${column.id}`">
@@ -158,7 +160,7 @@ onUnmounted(() => {
             <p v-if="card.edit" class="kanban-card__badge">{{ card.edit.issue ? 'Конфлікт' : 'Очікує' }}</p>
             <label class="secure-field">Статус
               <!-- Новий вибір заблоковано, доки попередній не узгоджено -->
-              <select :value="card.status" :disabled="Boolean(card.edit)" @change="move(card, $event.target)">
+              <select name="status" :value="card.status" :disabled="Boolean(card.edit)" @change="move(card, $event.target)">
                 <option v-for="(title, id) in statuses" :key="id" :value="id">{{ title }}</option>
               </select>
             </label>
