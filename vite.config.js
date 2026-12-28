@@ -17,13 +17,13 @@ export default defineConfig({
     },
     workbox: {
       navigateFallback: '/index.html',
-      // Практична № 11: приватні відповіді /api/* не обслуговуються Service Worker
-      navigateFallbackDenylist: [/^\/api\//],
+      // Приватні відповіді API не обслуговуються Service Worker: ні з кешу, ні сторінкою index.html
+      navigateFallbackDenylist: [/^\/api(?:\/|$)/],
       globPatterns: ['**/*.{html,js,css,png,svg,ico,woff2}'], cleanupOutdatedCaches: true },
   })],
   server: {
     host: '0.0.0.0', port: 5173,
     // Практична № 11: локальний dev proxy до wrangler dev (той самий origin для UI та /api)
-    proxy: { '/api': 'http://localhost:8787' },
+    proxy: { '/api': 'http://127.0.0.1:8787' },
   },
 });

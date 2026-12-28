@@ -1,6 +1,30 @@
+/**
+ * Практична № 12: один Worker обслуговує PWA з dist і API за адресою /api.
+ * Шляхи відраховуються від цього файлу, Wrangler запускається з кореня репозиторію.
+ */
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "taskflow-demo",
-  "compatibility_date": "2026-10-16",
-  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" }
+  "main": "taskflow-api/src/index.js",
+  "compatibility_date": "2026-12-01",
+  // node:crypto (scrypt) у taskflow-api/src/auth.js
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // `npm run local`: одна адреса для всього досліду, бо localhost і 127.0.0.1 мають різні сховища
+  "dev": { "ip": "127.0.0.1", "port": 8787 },
+  "assets": {
+    "directory": "./dist",
+    // Невідомий шлях сторінки повертає index.html, а запити до API йдуть одразу у Worker
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "taskflow-lab12",
+      // Хмарна база з `npx wrangler d1 create taskflow-lab12`. Локальна (--local) живе окремо в .wrangler/
+      "database_id": "9869d97c-f393-47dc-8927-5eefdb39c6e2",
+      "migrations_dir": "taskflow-api/migrations"
+    }
+  ]
 }

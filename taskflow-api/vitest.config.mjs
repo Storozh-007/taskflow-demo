@@ -8,7 +8,8 @@ export default defineConfig(async () => {
 	return {
 		plugins: [
 			cloudflareTest({
-				wrangler: { configPath: "./wrangler.jsonc" },
+				// Та сама конфігурація, що й у релізу: прапорці сумісності та прив’язка DB
+				wrangler: { configPath: "../wrangler.jsonc" },
 				miniflare: { bindings: { TEST_MIGRATIONS: migrations } },
 			}),
 		],

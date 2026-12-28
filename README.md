@@ -4,13 +4,60 @@
 Практична робота №7: постійне локальне зберігання завдань і проєктів у IndexedDB (бібліотека idb) з інтеграцією до Pinia.
 Практична робота №9: окремий REST API на Cloudflare Workers (`taskflow-api/`) та клієнтський модуль `src/services/taskflowApi.js`.
 Практична робота №10: база даних Cloudflare D1, CRUD для проєктів і завдань, клієнт `src/services/d1-client.js` і екран «Серверні дані» (`/server-data/`).
-Практична робота №11: реєстрація, вхід, серверні сесії та контроль власника записів (гілка `practical-11-auth`).
+Практична робота №11: реєстрація, вхід, серверні сесії та контроль власника записів.
+Практична робота №12: Kanban-дошка з офлайн-чергою, узгодження двох клієнтів, публікація PWA та API одним Worker.
 
 Застосунок: https://taskflow-demo.kpidanil.workers.dev
 
 Репозиторій: https://github.com/Storozh-007/taskflow-demo
 
 Попередні версії збережено тегами `kp2-3-complete`, `kp2-4-complete`, `kp2-5-complete`, `kp2-6-complete`.
+
+## Практична №12 — офлайн-дошка та публікація
+
+Картку можна перенести в іншу колонку без мережі. Зміна одразу видна на дошці з позначкою «Очікує», лежить у черзі IndexedDB і підтверджується після відповіді API. Якщо статус уже змінив інший клієнт, власник бачить конфлікт і приймає стан сервера.
+
+| Файл | Призначення |
+|------|-------------|
+| `taskflow-api/migrations/0005_status_revision.sql` | стовпець `status_version` і тригер, що рахує зміни статусу |
+| `taskflow-api/src/status.js` | `PATCH /api/tasks/:id/status`: умовний `UPDATE` за id, власником і версією |
+| `src/services/boardDb.js` | база `taskflow-board-v12`: `snapshots` (ключ `owner`) і `outbox` (ключ `[owner, taskId]`) |
+| `src/services/syncBoard.js` | надсилання черги, свіжий список і запис результату однією транзакцією |
+| `src/pages/KanbanPage.vue` | дошка, лічильник черги, панель конфліктів |
+| `src/App.vue` | перевірка сесії з кнопкою «Повторити», перемикач «Дошка» / «Завдання і проєкти» |
+| `wrangler.jsonc` | один Worker: `dist` для сторінок, `/api` та `/api/*` для коду, прив’язка `DB` |
+
+Реєстрація, вхід і форми працюють лише з мережею. Після перезавантаження дошка відкривається, коли сервер перевірить сесію.
+
+### Локальний запуск
+
+Потрібен Node.js 24 LTS. Усі команди виконуються з кореня репозиторію.
+
+```sh
+npm ci
+npx wrangler d1 migrations apply DB --local
+npm run build
+npm run local                 # http://127.0.0.1:8787, сайт і API за однією адресою
+```
+
+### Перевірка
+
+```sh
+npm test                      # у другому терміналі, поки працює npm run local
+npm ci --prefix taskflow-api
+npm test --prefix taskflow-api
+```
+
+`npm test` перевіряє чергу та синхронізацію (`tests/board.test.mjs`), клієнт API (`tests/api-client.test.mjs`) і зібраний реліз на запущеному Worker (`tests/release.test.mjs`, створює два навчальні акаунти у локальній D1). Тести в `taskflow-api` запускають Worker з окремою базою в пам’яті.
+
+### Публікація
+
+```sh
+npx wrangler login
+npx wrangler d1 create taskflow-lab12              # отриманий UUID → database_id у wrangler.jsonc
+npx wrangler d1 migrations apply DB --remote
+npm run deploy                                     # збірка і wrangler deploy
+```
 
 ## Практична №11 — автентифікація та авторизація
 
@@ -21,12 +68,9 @@
 - **Додаткові завдання:** повідомлення «Сесія завершилася» (таймер `expiresAt` + подія 401); rate limiting входу — 5 помилок за 15 хв → 429 + `Retry-After` на 15 хв, ключ `SHA-256(email|IP)`; тест, що `owner_id` у JSON ігнорується; пропозиція прив’язки IndexedDB до `user_id` — у звіті.
 
 ```sh
-cd taskflow-api && npm install
-npx wrangler d1 migrations apply DB --local
-npx wrangler dev --port 8787          # термінал 1
-npm run dev                           # термінал 2, у корені: http://localhost:5173
-cd taskflow-api && npm test           # 25 автотестів (in-memory D1)
-cd taskflow-api && npm run check:auth # сценарії 1–17 проти wrangler dev
+npm run local                         # термінал 1
+npm run dev                           # термінал 2: http://localhost:5173, /api іде на :8787
+cd taskflow-api && npm run check:auth # сценарії 1–17 проти запущеного Worker
 ```
 
 ## Практична №10 — Cloudflare D1 та CRUD
@@ -48,7 +92,7 @@ npm run dev -- --port 5173 --strictPort
 
 ## Практична №9 — REST API для TaskFlow
 
-Серверна частина лежить у каталозі [`taskflow-api/`](taskflow-api/) — це окремий проєкт Cloudflare Worker зі своїм `package.json` і `wrangler.jsonc` (точка входу `src/index.js`). Документація маршрутів — [`taskflow-api/API.md`](taskflow-api/API.md).
+Серверна частина лежить у каталозі [`taskflow-api/`](taskflow-api/) (точка входу `src/index.js`). З практичної №12 її конфігурація — у кореневому `wrangler.jsonc`. Документація маршрутів — [`taskflow-api/API.md`](taskflow-api/API.md).
 
 | Метод | Шлях | Призначення | Код |
 |-------|------|-------------|-----|
@@ -155,4 +199,4 @@ Cloudflare Workers Builds підключено до репозиторію `Stor
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 
-Після `git push origin main` Cloudflare збирає проєкт і автоматично оновлює PWA на https://taskflow-demo.kpidanil.workers.dev.
+Після `git push origin main` Cloudflare збирає проєкт і автоматично оновлює PWA та API на https://taskflow-demo.kpidanil.workers.dev. Міграції D1 ця збірка не запускає: перед пушем виконайте `npx wrangler d1 migrations apply DB --remote`.
