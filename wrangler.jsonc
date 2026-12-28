@@ -26,5 +26,8 @@
       "database_id": "9869d97c-f393-47dc-8927-5eefdb39c6e2",
       "migrations_dir": "taskflow-api/migrations"
     }
-  ]
+  ],
+  // Workers Builds для гілок, крім main, запускає `wrangler preview` і вимагає цей блок.
+  // Він порожній навмисно: попередній перегляд показує лише інтерфейс і не має доступу до бази релізу.
+  "previews": {}
 }
