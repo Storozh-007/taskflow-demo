@@ -3,6 +3,7 @@
 // Показує підтверджений знімок, а поверх нього — наміри з черги IndexedDB.
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { discard, enqueue, readBoard } from '../services/boardDb.js';
+import { isStatusConflict } from '../services/statusConflict.js';
 import { syncBoard } from '../services/syncBoard.js';
 import { explain, session } from '../services/secureApi.js';
 import '../css/kanban.css';
@@ -36,6 +37,9 @@ const columns = computed(() => {
 // Для конфлікту (409) картка є у знімку, для недоступного завдання (404) — уже ні
 const problems = computed(() => pending.value.filter(edit => edit.issue).map(edit =>
   ({ ...edit, server: cards.value?.find(card => card.id === edit.taskId)?.status })));
+
+// Практична № 13: зміни, на які сервер відповів 409. Запис із 404 лишається в черзі, але сюди не входить
+const conflictCount = computed(() => pending.value.filter(isStatusConflict).length);
 
 const hint = computed(() => {
   if (error.value) return error.value;
@@ -140,7 +144,7 @@ onUnmounted(() => {
       <div role="status">
         <p class="kanban-sync__state">
           <span class="kanban-sync__dot" aria-hidden="true" />
-          {{ online ? 'Онлайн' : 'Офлайн' }} · У черзі: {{ pending.length }}
+          {{ online ? 'Онлайн' : 'Офлайн' }} · У черзі: {{ pending.length }} · Конфліктів: {{ conflictCount }}
         </p>
         <p class="kanban-sync__hint">{{ hint }}</p>
       </div>

@@ -6,12 +6,27 @@
 Практична робота №10: база даних Cloudflare D1, CRUD для проєктів і завдань, клієнт `src/services/d1-client.js` і екран «Серверні дані» (`/server-data/`).
 Практична робота №11: реєстрація, вхід, серверні сесії та контроль власника записів.
 Практична робота №12: Kanban-дошка з офлайн-чергою, узгодження двох клієнтів, публікація PWA та API одним Worker.
+Практична робота №13: лічильник невирішених конфліктів статусу на дошці.
 
 Застосунок: https://taskflow-demo.kpidanil.workers.dev
 
 Репозиторій: https://github.com/Storozh-007/taskflow-demo
 
 Попередні версії збережено тегами `kp2-3-complete`, `kp2-4-complete`, `kp2-5-complete`, `kp2-6-complete`.
+
+## Практична №13 — лічильник конфліктів
+
+Рядок стану дошки показує два числа: «У черзі» — скільки змін ще зберігає браузер, «Конфліктів» — на скільки з них сервер відповів 409. Недоступна картка (404) лишається в черзі до рішення користувача, але конфліктом не вважається.
+
+| Файл | Що змінено |
+|------|------------|
+| `src/services/syncBoard.js` | для 409 і 404 передає код відповіді в полі `issueStatus` |
+| `src/services/boardDb.js` | `settle()` записує `issueStatus` разом із поясненням `issue` |
+| `src/services/statusConflict.js` | `isStatusConflict()`: код 409, а для записів, збережених до №13, — текст причини |
+| `src/pages/KanbanPage.vue` | `conflictCount` поряд із довжиною черги |
+| `tests/conflict-count.test.mjs` | чотири тести: `node --test tests/conflict-count.test.mjs` |
+
+Структура IndexedDB не змінилася, тому нова міграція бази не потрібна. Якщо в профілі вже відкривали попередню збірку, нова з’явиться після повторного оновлення сторінки: спершу її має завантажити service worker.
 
 ## Практична №12 — офлайн-дошка та публікація
 
@@ -50,7 +65,7 @@ npm ci --prefix taskflow-api
 npm test --prefix taskflow-api
 ```
 
-`npm test` перевіряє чергу та синхронізацію (`tests/board.test.mjs`), клієнт API (`tests/api-client.test.mjs`) і зібраний реліз на запущеному Worker (`tests/release.test.mjs`, створює два навчальні акаунти у локальній D1). Тести в `taskflow-api` запускають Worker з окремою базою в пам’яті.
+`npm test` перевіряє чергу та синхронізацію (`tests/board.test.mjs`), лічильник конфліктів (`tests/conflict-count.test.mjs`), клієнт API (`tests/api-client.test.mjs`) і зібраний реліз на запущеному Worker (`tests/release.test.mjs`, створює два навчальні акаунти у локальній D1). Тести в `taskflow-api` запускають Worker з окремою базою в пам’яті.
 
 ### Публікація
 
